@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Material Design 3 Data Table</title>
+    <link rel="stylesheet" href="./src/index.css" />
+    <script type="module" src="/src/md-data-table.ts"></script>
+    <style>
+      body {
+        font-family: 'Roboto', sans-serif;
+        margin: 0;
+        padding: 40px 20px;
+        background-color: #fef7ff;
+        color: #1d1b20;
+      }
+
+      h1 {
+        font-size: 32px;
+        font-weight: 400;
+        margin: 0 0 8px 0;
+      }
+
+      h2 {
+        font-size: 24px;
+        font-weight: 500;
+        margin: 40px 0 16px 0;
+      }
+
+      p {
+        font-size: 16px;
+        line-height: 24px;
+        color: #49454f;
+        margin: 0 0 24px 0;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      md-data-table {
+        margin-bottom: 40px;
+      }
+
+      .controls {
+        margin-bottom: 16px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #e8def8;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .controls button {
+        padding: 8px 16px;
+        background: #6750a4;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .controls button:hover {
+        background: #7965af;
+      }
+
+      .controls input[type="checkbox"],
+      .controls input[type="radio"] {
+        accent-color: #6750a4;
+      }
+
+      .event-log {
+        background: #ece6f0;
+        border-radius: 8px;
+        padding: 16px;
+        margin-top: 16px;
+        font-family: monospace;
+        font-size: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .event-log-entry {
+        margin: 4px 0;
+        padding: 4px 0;
+        border-bottom: 1px solid #cac4d0;
+      }
+
+      .event-log-entry:last-child {
+        border-bottom: none;
+      }
+
+      .info-box {
+        background: #e8def8;
+        border-left: 4px solid #6750a4;
+        padding: 16px;
+        border-radius: 4px;
+        margin-bottom: 24px;
+      }
+
+      .info-box strong {
+        display: block;
+        margin-bottom: 8px;
+        color: #6750a4;
+      }
+
+      /* Custom table heights */
+      #infinite-scroll-table {
+        --md-table-max-height: 400px;
+      }
+
+      #large-dataset-table {
+        --md-table-max-height: 500px;
+      }
+
+      #density-table {
+        --md-table-max-height: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Material Design 3 Data Table</h1>
+      <p>A Lit web component implementing Material Design 3 data tables with infinite scrolling, virtual rendering (CSS-based), and standard HTML table elements.</p>
+
+      <h2>Infinite Scroll (Declarative)</h2>
+      <div class="info-box">
+        <strong>How it works:</strong>
+        Scroll to the bottom to trigger the <code>load-more</code> event. The event handler appends new <code>&lt;tr&gt;</code> elements to the <code>&lt;tbody&gt;</code>. This is a pure declarative approach using standard HTML table markup.
+      </div>
+      <div class="controls">
+        <button id="reset-infinite">Reset Data</button>
+        <button id="add-batch">Add 10 Rows</button>
+        <span style="padding: 8px; color: #49454f;">Total Rows: <strong id="row-count">0</strong></span>
+      </div>
+      <md-data-table id="infinite-scroll-table" sortable selectable>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Task</th>
+              <th>Assignee</th>
+              <th>Priority</th>
+              <th>Due Date</th>
+            </tr>
+          </thead>
+          <tbody id="infinite-tbody">
+            <!-- Rows will be added here -->
+          </tbody>
+        </table>
+      </md-data-table>
+      <div id="infinite-log" class="event-log">
+        <strong>Event Log:</strong>
+        <div id="infinite-log-entries"></div>
+      </div>
+
+      <h2>Virtual Rendering with Large Dataset</h2>
+      <div class="info-box">
+        <strong>CSS-based Virtual Rendering:</strong>
+        Uses <code>content-visibility: auto</code> for performance optimization. This table contains 1000 rows but the browser only renders visible ones. Scroll smoothly through the entire dataset!
+      </div>
+      <md-data-table id="large-dataset-table" sortable>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Item Name</th>
+              <th>Value</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody id="large-tbody">
+            <!-- 1000 rows will be pre-loaded -->
+          </tbody>
+        </table>
+      </md-data-table>
+
+      <h2>Compact Density with Sticky Headers</h2>
+      <div class="info-box">
+        <strong>Density & Sticky Headers:</strong>
+        Compact spacing (300px max height). Notice the header stays fixed as you scroll.
+      </div>
+      <md-data-table id="density-table" density="compact" sortable>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="compact-tbody">
+            <!-- Rows will be pre-loaded -->
+          </tbody>
+        </table>
+      </md-data-table>
+
+      <h2>Basic Table</h2>
+      <md-data-table>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alice Johnson</td>
+              <td>alice@example.com</td>
+              <td>Engineering</td>
+              <td>Active</td>
+            </tr>
+            <tr>
+              <td>Bob Smith</td>
+              <td>bob@example.com</td>
+              <td>Design</td>
+              <td>Active</td>
+            </tr>
+            <tr>
+              <td>Carol Williams</td>
+              <td>carol@example.com</td>
+              <td>Marketing</td>
+              <td>Inactive</td>
+            </tr>
+            <tr>
+              <td>David Brown</td>
+              <td>david@example.com</td>
+              <td>Sales</td>
+              <td>Active</td>
+            </tr>
+          </tbody>
+        </table>
+      </md-data-table>
+
+      <h2>Sortable Table with Selection</h2>
+      <p>Click on column headers to sort. Click rows or checkboxes to select.</p>
+      <md-data-table id="selectable-table" sortable selectable>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Laptop</td>
+              <td>1299.99</td>
+              <td>45</td>
+              <td>Electronics</td>
+            </tr>
+            <tr>
+              <td>Mouse</td>
+              <td>29.99</td>
+              <td>150</td>
+              <td>Accessories</td>
+            </tr>
+            <tr>
+              <td>Keyboard</td>
+              <td>79.99</td>
+              <td>89</td>
+              <td>Accessories</td>
+            </tr>
+            <tr>
+              <td>Monitor</td>
+              <td>449.99</td>
+              <td>32</td>
+              <td>Electronics</td>
+            </tr>
+            <tr>
+              <td>Desk Lamp</td>
+              <td>39.99</td>
+              <td>67</td>
+              <td>Office</td>
+            </tr>
+          </tbody>
+        </table>
+      </md-data-table>
+      <div id="selection-log" class="event-log">
+        <strong>Selection Events:</strong>
+        <div id="selection-log-entries"></div>
+      </div>
+    </div>
+
+    <script>
+      // Infinite scroll table
+      const infiniteTable = document.getElementById('infinite-scroll-table')
+      const infiniteTbody = document.getElementById('infinite-tbody')
+      const infiniteLogEntries = document.getElementById('infinite-log-entries')
+      const rowCount = document.getElementById('row-count')
+      const resetBtn = document.getElementById('reset-infinite')
+      const addBatchBtn = document.getElementById('add-batch')
+
+      let currentId = 1
+      let maxRows = 200
+
+      const tasks = ['Design landing page', 'Implement API', 'Write documentation', 'Code review', 'Deploy to staging', 'Fix bugs', 'Update tests', 'Refactor code', 'Add new feature', 'Security audit']
+      const assignees = ['Sarah', 'Michael', 'Emma', 'James', 'Lisa', 'David', 'Sophie', 'Ryan', 'Olivia', 'Chris']
+      const priorities = ['High', 'Medium', 'Low']
+
+      function logInfiniteEvent(message) {
+        const entry = document.createElement('div')
+        entry.className = 'event-log-entry'
+        entry.textContent = `${new Date().toLocaleTimeString()}: ${message}`
+        infiniteLogEntries.insertBefore(entry, infiniteLogEntries.firstChild)
+      }
+
+      function addRows(count) {
+        for (let i = 0; i < count; i++) {
+          const tr = document.createElement('tr')
+          const id = currentId++
+          const dueDate = new Date(Date.now() + (i * 86400000)).toISOString().split('T')[0]
+
+          tr.innerHTML = `
+            <td>${id}</td>
+            <td>${tasks[i % tasks.length]} #${id}</td>
+            <td>${assignees[i % assignees.length]}</td>
+            <td>${priorities[i % priorities.length]}</td>
+            <td>${dueDate}</td>
+          `
+          infiniteTbody.appendChild(tr)
+        }
+        updateRowCount()
+      }
+
+      function updateRowCount() {
+        const count = infiniteTbody.querySelectorAll('tr').length
+        rowCount.textContent = count
+
+        // Update hasMore property
+        if (count >= maxRows) {
+          infiniteTable.hasMore = false
+          logInfiniteEvent(`Reached maximum of ${maxRows} rows`)
+        }
+      }
+
+      // Handle load-more event
+      infiniteTable.addEventListener('load-more', async (e) => {
+        logInfiniteEvent(`load-more event fired (current: ${e.detail.currentCount} rows)`)
+
+        infiniteTable.loading = true
+
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 1000))
+
+        addRows(10)
+        logInfiniteEvent(`Added 10 rows (total: ${infiniteTbody.querySelectorAll('tr').length})`)
+
+        infiniteTable.loading = false
+      })
+
+      infiniteTable.addEventListener('selection-change', (e) => {
+        logInfiniteEvent(`${e.detail.selectedRows.length} row(s) selected`)
+      })
+
+      infiniteTable.addEventListener('sort', (e) => {
+        logInfiniteEvent(`Sorted by "${e.detail.column}" (${e.detail.direction})`)
+      })
+
+      resetBtn.addEventListener('click', () => {
+        currentId = 1
+        infiniteTbody.innerHTML = ''
+        infiniteTable.hasMore = true
+        addRows(20)
+        logInfiniteEvent('Reset to 20 rows')
+      })
+
+      addBatchBtn.addEventListener('click', () => {
+        if (infiniteTbody.querySelectorAll('tr').length < maxRows) {
+          addRows(10)
+          logInfiniteEvent('Manually added 10 rows')
+        }
+      })
+
+      // Initialize with 20 rows
+      addRows(20)
+      logInfiniteEvent('Initialized with 20 rows. Scroll to bottom to load more.')
+
+      // Large dataset table (1000 rows)
+      const largeTbody = document.getElementById('large-tbody')
+      const categories = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon']
+
+      for (let i = 1; i <= 1000; i++) {
+        const tr = document.createElement('tr')
+        tr.innerHTML = `
+          <td>${i}</td>
+          <td>Item ${i}</td>
+          <td>${Math.floor(Math.random() * 10000)}</td>
+          <td>${categories[(i - 1) % categories.length]}</td>
+        `
+        largeTbody.appendChild(tr)
+      }
+      console.log('Loaded 1000 rows with CSS-based virtual rendering')
+
+      // Compact density table
+      const compactTbody = document.getElementById('compact-tbody')
+      const items = ['Widget', 'Gadget', 'Tool', 'Device', 'Component']
+      const statuses = ['Available', 'Out of Stock', 'On Order']
+
+      for (let i = 1; i <= 50; i++) {
+        const tr = document.createElement('tr')
+        tr.innerHTML = `
+          <td>${i}</td>
+          <td>${items[(i - 1) % items.length]} ${i}</td>
+          <td>${Math.floor(Math.random() * 100)}</td>
+          <td>${statuses[(i - 1) % statuses.length]}</td>
+        `
+        compactTbody.appendChild(tr)
+      }
+
+      // Selection events for basic selectable table
+      const selectableTable = document.getElementById('selectable-table')
+      const selectionLogEntries = document.getElementById('selection-log-entries')
+
+      function logSelectionEvent(message) {
+        const entry = document.createElement('div')
+        entry.className = 'event-log-entry'
+        entry.textContent = `${new Date().toLocaleTimeString()}: ${message}`
+        selectionLogEntries.insertBefore(entry, selectionLogEntries.firstChild)
+      }
+
+      selectableTable.addEventListener('selection-change', (e) => {
+        logSelectionEvent(`${e.detail.selectedRows.length} row(s) selected`)
+      })
+
+      selectableTable.addEventListener('sort', (e) => {
+        logSelectionEvent(`Sorted by "${e.detail.column}" (${e.detail.direction})`)
+      })
+    </script>
+  </body>
+</html>
